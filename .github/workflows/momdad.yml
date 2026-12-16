@@ -1,9 +1,9 @@
 name: momdad
-# 2026-11-21: channel switched from physics sims to "Mom vs Dad" 2D comedy (momdad/). 2 Shorts/day, 18:00 + 21:00 UTC.
-# Runs a few times a day; momdad/run.py --auto only renders when a slot in the next 10 h is still empty.
+# 2026-11-21: channel switched from physics sims to "Mom vs Dad" 2D comedy (momdad/). 1 Short/day, 18:00 UTC (2026-12-17).
+# Runs a few times a day; momdad/run.py --auto only renders when a slot in the next 24 h is still empty.
 on:
   schedule:
-    - cron: "7 8,12,16 * * *"
+    - cron: "7 2,6,10,14 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

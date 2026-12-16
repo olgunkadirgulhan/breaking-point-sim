@@ -17,7 +17,7 @@ from situations import SITS
 
 OUT = ROOT / 'output'
 HIST = ROOT / 'records' / 'momdad_history.json'
-SLOTS = (18, 21)   # UTC = New York 13:00 / 16:00 (Paw data: 18-20 UTC best)
+SLOTS = (18,)   # UTC = New York 13:00 (Paw data: 18-20 UTC best); 2026-12-17: 1/day (user)
 
 TITLES = [
     'Mom vs Dad When {t} 😂',
@@ -68,12 +68,12 @@ def publish_at(hist):
 
 
 def slot_due(hist):
-    """For scheduled runs: is there a slot in the next 24 h that has no video yet? (keeps 2/day, no backlog)"""
+    """For scheduled runs: is there a slot in the next 24 h that has no video yet? (keeps 1/day, no backlog; 24 h window because GitHub starts cron jobs hours late)"""
     now = datetime.now(timezone.utc); used = {h['publish_at'] for h in hist}
     for day in (0, 1):
         for hh in SLOTS:
             t = (now + timedelta(days=day)).replace(hour=hh, minute=0, second=0, microsecond=0)
-            if now + timedelta(minutes=25) <= t <= now + timedelta(hours=10) and t.strftime('%Y-%m-%dT%H:%M:%SZ') not in used:
+            if now + timedelta(minutes=25) <= t <= now + timedelta(hours=24) and t.strftime('%Y-%m-%dT%H:%M:%SZ') not in used:
                 return True
     return False
 
@@ -90,7 +90,7 @@ def main():
     dry = '--dry-run' in sys.argv
     hist = json.loads(HIST.read_text()) if HIST.exists() else []
     if '--auto' in sys.argv and not slot_due(hist):
-        print('no slot due in the next 10 h: skip'); return
+        print('no slot due in the next 24 h: skip'); return
     rnd = random.Random()
     keys = pick(hist, rnd)
     seed = rnd.randrange(10 ** 6)
