@@ -19,7 +19,14 @@ def say(t):
     t = t.replace('...', '…'); end = '?' if '?' in re.split(r'[.!?…]+\s+', t)[-1] else '!' if t.endswith('!') else '.'
     t = re.sub(r'[.!?…]+\s+…?(\w)', lambda m: ', ' + m[1], t.rstrip('.!?… ')) 
     t = re.sub(r'(?<!^)\b(?!I\b|I\'|Mom|Dad|Santa|Steve|Grandma|WiFi|Google)([A-Z])([a-z]+)', lambda m: m[1].lower() + m[2], t)
-    return t[0].upper() + t[1:] + end
+    t = t[0].upper() + t[1:] + end
+    return LONGER.get(t, t)
+
+
+# the engine joins sentences shorter than 14 letters with the next one: give them a few more words
+LONGER = {
+    "I'm hungry!": "Mom, Dad, I'm hungry!", "It's snowing!": "Look, it's snowing!", "It's raining.": "Oh no, it's raining.",
+    "I'm cold!": "Brrr, I'm so cold!", 'Wait, today?': 'Wait, that is today?', 'Boo!': 'Boo, did that help?'}
 
 
 def episode(keys):
