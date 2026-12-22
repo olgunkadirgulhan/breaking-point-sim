@@ -78,6 +78,19 @@ def slot_due(hist):
     return False
 
 
+def render3d(keys, mp4):
+    """new 3D look (Fennec Studio engine); on any problem the old 2D engine makes the video, so no day is missed"""
+    import subprocess
+    try:
+        sys.path.insert(0, str(ROOT / 'studio3d'))
+        from momdad3d import episode
+        OUT.mkdir(exist_ok=True); ep = OUT / 'episode.json'; ep.write_text(json.dumps(episode(keys)))
+        subprocess.run(['node', str(ROOT / 'studio3d' / 'render.mjs'), str(ep), mp4], check=True, timeout=900)
+        return os.path.getsize(mp4) > 500_000
+    except Exception as e:
+        print('3D render failed, using 2D:', type(e).__name__); return False
+
+
 def yt():
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
@@ -98,7 +111,7 @@ def main():
     title, desc, tags = meta(keys, hist, rnd)
     print('plan:', keys, '|', title)
     mp4 = str(OUT / 'final.mp4')
-    engine.render(plan, mp4, procs=os.cpu_count())
+    if not (os.environ.get('ENGINE3D') == 'on' and render3d(keys, mp4)): engine.render(plan, mp4, procs=os.cpu_count())
     if dry:
         print('DRY: rendered', mp4); return
     from googleapiclient.http import MediaFileUpload

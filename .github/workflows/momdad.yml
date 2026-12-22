@@ -18,7 +18,7 @@ concurrency:
 jobs:
   make:
     if: vars.MODE == 'momdad'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.ENGINE3D == 'on' && 'macos-15' || 'ubuntu-24.04' }}   # 3D needs a GPU: free macOS runner
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -26,8 +26,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q numpy pillow imageio-ffmpeg google-api-python-client google-auth
+      - if: vars.ENGINE3D == 'on'
+        run: npm i --no-save --no-audit --no-fund playwright@1.56
       - name: Render + upload
         env:
+          ENGINE3D: ${{ vars.ENGINE3D }}
+          FS_EMAIL: ${{ secrets.FS_EMAIL }}
+          FS_PW: ${{ secrets.FS_PW }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
