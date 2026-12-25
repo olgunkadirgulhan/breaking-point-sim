@@ -18,19 +18,23 @@ concurrency:
 jobs:
   make:
     if: vars.MODE == 'momdad'
-    runs-on: ${{ vars.ENGINE3D == 'on' && 'macos-15' || 'ubuntu-24.04' }}   # 3D needs a GPU: free macOS runner
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04   # 3D runs on the CPU here (~1 h); macOS runners were rarely available
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v5
+        with: { ref: main }   # a queued run must see the latest history (no second video for the same slot)
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -q numpy pillow imageio-ffmpeg google-api-python-client google-auth
       - if: vars.ENGINE3D == 'on'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - if: vars.ENGINE3D == 'on'
         run: npm i --no-save --no-audit --no-fund playwright@1.56
       - name: Render + upload
         env:
           ENGINE3D: ${{ vars.ENGINE3D }}
+          KALITE: "1080,1,24"
           FS_EMAIL: ${{ secrets.FS_EMAIL }}
           FS_PW: ${{ secrets.FS_PW }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

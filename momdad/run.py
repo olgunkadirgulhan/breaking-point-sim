@@ -85,7 +85,7 @@ def render3d(keys, mp4):
         sys.path.insert(0, str(ROOT / 'studio3d'))
         from momdad3d import episode
         OUT.mkdir(exist_ok=True); ep = OUT / 'episode.json'; ep.write_text(json.dumps(episode(keys)))
-        subprocess.run(['node', str(ROOT / 'studio3d' / 'render.mjs'), str(ep), mp4], check=True, timeout=900)
+        subprocess.run(['node', str(ROOT / 'studio3d' / 'render.mjs'), str(ep), mp4], check=True, timeout=9000)
         return os.path.getsize(mp4) > 500_000
     except Exception as e:
         print('3D render failed, using 2D:', type(e).__name__); return False
