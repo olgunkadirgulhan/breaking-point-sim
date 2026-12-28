@@ -274,5 +274,17 @@
   "video": "AiNc8SP3OiM",
   "publish_at": "2026-12-27T18:00:00Z",
   "date": "2026-12-27"
+ },
+ {
+  "sits": [
+   "car",
+   "grade",
+   "drawing"
+  ],
+  "seed": 426542,
+  "title": "Mom vs Dad: a Long Car Ride (Who Did It Better?)",
+  "video": "gLOUmqQ1uRE",
+  "publish_at": "2026-12-28T18:00:00Z",
+  "date": "2026-12-28"
  }
 ]
